@@ -1,4 +1,4 @@
-/* Ordtrening: ordkort, quiz med poeng, fyll inn, memory, ordsøk, kryssord, gjett ordet og stokk om (03.11.2026).
+/* Ordtrening: ordkort, quiz med poeng, fyll inn, memory, ordsøk, kryssord, gjett ordet, stokk om og sett inn ordet (26.11.2026).
    Ordene ligger i <script type="application/json" id="ordtrening"> på sida: [{o, f, s, dk, t}] */
 (function () {
   'use strict';
@@ -60,7 +60,7 @@
 
   // ---------------------------------------------------------------- ramme
   const MODUS = [['kort', '🃏', 'Ordkort'], ['quiz', '⏱', 'Quiz'], ['fyll', '✎', 'Fyll inn'], ['memory', '◫', 'Memory'],
-    ['ordsok', '🔍', 'Ordsøk'], ['kryss', '✚', 'Kryssord'], ['gjett', '?', 'Gjett ordet'], ['stokk', '🔀', 'Stokk om']];
+    ['ordsok', '🔍', 'Ordsøk'], ['kryss', '✚', 'Kryssord'], ['gjett', '?', 'Gjett ordet'], ['stokk', '🔀', 'Stokk om'], ['luke', '📝', 'Sett inn ordet']];
   const SPILL = [['labyrint', '🌀', 'Labyrint'], ['skyt', '🚀', 'Skyt riktig svar'], ['kapp', '🏁', 'Kappløp']];
   rot.innerHTML = `
     <div class="ot-valg">
@@ -89,7 +89,7 @@
     const o = ord();
     if (o.length < 2) { flate.innerHTML = '<p class="ot-tom">For få ord her. Velg hele kapitlet.</p>'; return; }
     if (['labyrint', 'skyt', 'kapp'].includes(modus) && ALLE.length < 4) { flate.innerHTML = '<p class="ot-tom">For få ord til spill her.</p>'; return; }
-    ({ kort: ordkort, quiz, fyll, memory, ordsok, kryss, gjett, stokk: stokkOm, labyrint, skyt, kapp })[modus](o);
+    ({ kort: ordkort, quiz, fyll, memory, ordsok, kryss, gjett, stokk: stokkOm, luke: settInn, labyrint, skyt, kapp })[modus](o);
   }
   const oversett = x => sprak && x.t && x.t[sprak] ? `<p class="ot-overs" dir="${RTL[sprak] ? 'rtl' : 'ltr'}" lang="${sprak}">${esc(x.t[sprak])}</p>` : '';
   const ferdigBoks = (tittel, tekst, igjen) => {
@@ -447,6 +447,92 @@
     vis();
   }
 
+  // ---------------------------------------------------------------- 9 sett inn ordet (26.11.2026): med og uten hjelpeord
+  // Eleven setter inn ordene som mangler i én setning eller en kort tekst. Nivå 1: ordbank (trykk på ordet).
+  // Nivå 2: eleven skriver ordene selv. Setningene er de samme som i «Fyll inn».
+  function settInn(o) {
+    const L = lager.luke = Object.assign({ niva: 'hjelp', lengde: 'en' }, lager.luke || {});
+    const norm = t => String(t).toLowerCase().replace(/[^a-zæøåé0-9]/g, '');
+    const avstand = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j;
+      for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      return d[a.length][b.length]; };
+    const kand = stokk(o).map(x => ({ x, h: finnIStting(x) })).filter(y => y.h);
+    const valgHtml = `<div class="ot-luke-valg"><span class="tekst">Nivå:</span>
+        <button class="ot-k${L.niva === 'hjelp' ? ' paa' : ''}" data-n="hjelp">Med hjelpeord</button><button class="ot-k${L.niva === 'uten' ? ' paa' : ''}" data-n="uten">Uten hjelpeord</button>
+        <span class="tekst">Lengde:</span>
+        <button class="ot-k${L.lengde === 'en' ? ' paa' : ''}" data-l="en">Én setning</button><button class="ot-k${L.lengde === 'tekst' ? ' paa' : ''}" data-l="tekst">Kort tekst</button></div>`;
+    const koble = () => {
+      flate.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { L.niva = b.dataset.n; lagre(); settInn(o); });
+      flate.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L.lengde = b.dataset.l; lagre(); settInn(o); });
+    };
+    if (kand.length < 2) { flate.innerHTML = valgHtml + '<p class="ot-tom">Det finnes for få setninger å øve på her. Velg hele kapitlet.</p>'; koble(); return; }
+    const per = L.lengde === 'tekst' ? 3 : 1, runder = [];
+    for (let i = 0; i + per <= kand.length && runder.length < (per === 3 ? 3 : 8); i += per) runder.push(kand.slice(i, i + per));
+    if (!runder.length) runder.push(kand);
+    let r = 0, riktigeTot = 0, mulige = 0;
+    const vis = () => {
+      if (r >= runder.length) {
+        ferdigBoks(`${riktigeTot} av ${mulige} riktige`, L.niva === 'hjelp' ? '<p>Vil du prøve uten hjelpeord?</p><button class="ot-k ov" id="lukeUten">Prøv uten hjelpeord</button>' : '', () => settInn(o));
+        const u = flate.querySelector('#lukeUten'); if (u) u.onclick = () => { L.niva = 'uten'; lagre(); settInn(o); };
+        return;
+      }
+      const rund = runder[r], n = rund.length, svar = rund.map(y => y.h.hull);
+      let bank = [];
+      if (L.niva === 'hjelp') {
+        const dkene = new Set(rund.map(y => y.x.dk)), brukt = new Set(svar.map(norm));
+        const ekstra = stokk(ALLE.filter(z => !dkene.has(z.dk))).map(z => kjerne(z.o).toLowerCase()).filter(w => /^[a-zæøåé-]+$/.test(w) && !brukt.has(norm(w))).slice(0, 1);
+        bank = stokk([...svar, ...ekstra]);
+      }
+      const fylt = new Array(n).fill(null); let aktiv = 0, sjekket = false;
+      const tekst = rund.map((y, i) => esc(y.h.foer) + (L.niva === 'hjelp'
+        ? `<button class="luke-hull" data-g="${i}" aria-label="Hull ${i + 1}"></button>`
+        : `<input class="luke-inn" data-g="${i}" size="${Math.max(4, y.h.hull.length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Hull ${i + 1}">`) + esc(y.h.etter)).join(' ');
+      flate.innerHTML = valgHtml + `<p class="ot-teller">${per === 3 ? 'Tekst' : 'Setning'} ${r + 1} av ${runder.length} · ${L.niva === 'hjelp' ? 'trykk på ordet som passer i hullet' : 'skriv ordet som mangler'}</p>
+        <p class="ot-tekstblokk">${tekst}</p>
+        ${L.niva === 'hjelp' ? `<div class="ot-bank">${bank.map((w, k) => `<button data-b="${k}">${esc(w)}</button>`).join('')}</div>` : ''}
+        <p class="ot-tilbake" aria-live="polite"></p><button class="ot-k hoved" id="lukeSjekk" disabled>Sjekk</button>`;
+      koble();
+      const hull = [...flate.querySelectorAll('[data-g]')].filter(e => e.closest('.ot-tekstblokk'));
+      const sjekkKnapp = flate.querySelector('#lukeSjekk');
+      const tegnHjelp = () => {
+        hull.forEach((h, i) => { h.textContent = fylt[i] == null ? '' : bank[fylt[i]]; h.classList.toggle('aktiv', !sjekket && i === aktiv); });
+        flate.querySelectorAll('[data-b]').forEach(b => b.disabled = sjekket || fylt.includes(Number(b.dataset.b)));
+        sjekkKnapp.disabled = sjekket || fylt.some(v => v == null);
+      };
+      const ferdigVis = () => {
+        sjekket = true; let ok = 0; const full = [];
+        hull.forEach((h, i) => {
+          const gitt = L.niva === 'hjelp' ? (fylt[i] == null ? '' : bank[fylt[i]]) : h.value.trim();
+          const a = norm(gitt), b = norm(svar[i]);
+          const rett = a === b || (L.niva === 'uten' && b.length >= 6 && a.length >= 5 && avstand(a, b) <= 1);
+          if (rett) ok++;
+          h.classList.add(rett ? 'rett' : 'galt'); if (h.tagName === 'INPUT') h.readOnly = true; else h.disabled = true;
+          if (!rett) h.insertAdjacentHTML('afterend', `<span class="luke-fasit">${esc(svar[i])}</span>`);
+          else if (h.tagName === 'INPUT' && a !== b) h.insertAdjacentHTML('afterend', `<span class="luke-fasit">${esc(svar[i])}</span>`);
+          full.push(rund[i].h.foer + svar[i] + rund[i].h.etter);
+        });
+        riktigeTot += ok; mulige += n;
+        flate.querySelectorAll('[data-b]').forEach(b => b.disabled = true);
+        flate.querySelector('.ot-tilbake').innerHTML = (ok === n ? 'Riktig! ' : `${ok} av ${n} riktige. `) + lydKnapp(full.join(' '));
+        sjekkKnapp.textContent = r + 1 >= runder.length ? 'Se resultatet' : 'Neste →'; sjekkKnapp.disabled = false; sjekkKnapp.focus();
+      };
+      sjekkKnapp.onclick = () => { if (sjekket) { r++; vis(); } else ferdigVis(); };
+      if (L.niva === 'hjelp') {
+        hull.forEach((h, i) => h.onclick = () => { if (sjekket) return; if (fylt[i] != null) fylt[i] = null; aktiv = i; tegnHjelp(); });
+        flate.querySelectorAll('[data-b]').forEach(b => b.onclick = () => {
+          if (sjekket) return; const k = Number(b.dataset.b); if (fylt[aktiv] != null) { const tom = fylt.findIndex(v => v == null); if (tom < 0) return; aktiv = tom; }
+          fylt[aktiv] = k; const neste = fylt.findIndex(v => v == null); if (neste >= 0) aktiv = neste; tegnHjelp();
+        });
+        tegnHjelp();
+      } else {
+        const oppdater = () => { sjekkKnapp.disabled = sjekket || hull.some(h => !h.value.trim()); };
+        hull.forEach((h, i) => { h.oninput = oppdater; h.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); if (i + 1 < hull.length) hull[i + 1].focus(); else if (!sjekkKnapp.disabled) sjekkKnapp.click(); }; });
+        hull[0].focus();
+      }
+    };
+    vis();
+  }
+
   // ---------------------------------------------------------------- SPILL (27.10.2026): labyrint, skyt riktig svar, kappløp
   function spillSporsmal(o, n) {
     const kort = f => f.length > 110 ? f.slice(0, f.lastIndexOf(' ', 108)) + ' …' : f;
@@ -718,6 +804,6 @@
     const hdel = location.hash.slice(1).split('&'), fraHash = hdel[0];
     const hDk = (hdel.find(x => x.indexOf('dk=') === 0) || '').slice(3);
     monter(hel, JSON.parse(document.getElementById('ordtrening').textContent),
-      { kap: hel.dataset.kap, fag: hel.dataset.fag, hash: true, startDk: hDk ? decodeURIComponent(hDk) : '', modus: ['kort', 'quiz', 'fyll', 'memory', 'ordsok', 'kryss', 'gjett', 'stokk', 'labyrint', 'skyt', 'kapp'].includes(fraHash) ? fraHash : 'kort' });
+      { kap: hel.dataset.kap, fag: hel.dataset.fag, hash: true, startDk: hDk ? decodeURIComponent(hDk) : '', modus: ['kort', 'quiz', 'fyll', 'memory', 'ordsok', 'kryss', 'gjett', 'stokk', 'luke', 'labyrint', 'skyt', 'kapp'].includes(fraHash) ? fraHash : 'kort' });
   }
 })();

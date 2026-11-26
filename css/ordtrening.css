@@ -150,3 +150,22 @@
 .ot-spill.ot-full .ot-spill-hjelp { margin: .3rem 0 0; font-size: .85rem; }
 .ot-spill.ot-full .ot-pad { grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 46px); margin-top: .3rem; }
 @media (hover: hover) and (pointer: fine) { .ot-spill.ot-full .ot-pad { display: none; } }
+
+/* Sett inn ordet (26.11.2026) */
+.ot-luke-valg { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin: 0 0 .9rem; }
+.ot-luke-valg .tekst { color: #5a6272; font-size: .95rem; margin-left: .4rem; }
+.ot-luke-valg .tekst:first-child { margin-left: 0; }
+.ot-luke-valg .ot-k { margin-top: 0; padding: .35rem .8rem; min-height: 40px; }
+.ot-luke-valg .ot-k.paa { background: var(--kap, #1d4e89); border-color: var(--kap, #1d4e89); color: #fff; }
+.ot-tekstblokk { font-size: 1.35rem; line-height: 2.2; margin: .3rem 0 1rem; }
+.luke-hull, .luke-inn { font: inherit; border: 0; border-bottom: 3px solid var(--kap, #1d4e89); background: #f1f5fb; border-radius: 6px 6px 0 0; padding: 0 .4em; color: #1f2430; vertical-align: baseline; }
+.luke-hull { min-width: 5em; min-height: 2.2rem; cursor: pointer; }
+.luke-inn { text-align: center; min-width: 4em; }
+.luke-hull.aktiv { background: #fff3cd; }
+.luke-hull.rett, .luke-inn.rett { background: #dcf3e3; border-color: #22a35a; color: #157a3e; }
+.luke-hull.galt, .luke-inn.galt { background: #fde2e1; border-color: #d64545; color: #b42318; }
+.luke-fasit { font-size: .85em; color: #157a3e; font-weight: 700; margin: 0 .35em 0 .3em; }
+.ot-bank { display: flex; flex-wrap: wrap; gap: .6rem; margin: .4rem 0 .6rem; }
+.ot-bank button { font: inherit; font-size: 1.15rem; border: 2px solid #d6d9de; background: #fff; border-radius: 12px; padding: .55rem 1rem; min-height: 52px; cursor: pointer; }
+.ot-bank button:hover:not(:disabled) { border-color: var(--kap, #1d4e89); }
+.ot-bank button:disabled { opacity: .3; cursor: default; }
