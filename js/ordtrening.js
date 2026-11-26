@@ -452,6 +452,7 @@
   // Nivå 2: eleven skriver ordene selv. Setningene er de samme som i «Fyll inn».
   function settInn(o) {
     const L = lager.luke = Object.assign({ niva: 'hjelp', lengde: 'tekst' }, lager.luke || {});
+    const lengdeVisning = () => L.niva === 'uten' ? L.lengde : 'tekst';   // med hjelpeord er det alltid kort tekst: ett hull med få ord å velge mellom blir for lett
     const norm = t => String(t).toLowerCase().replace(/[^a-zæøåé0-9]/g, '');
     const avstand = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j;
       for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
@@ -459,14 +460,14 @@
     const kand = stokk(o).map(x => ({ x, h: finnIStting(x) })).filter(y => y.h);
     const valgHtml = `<div class="ot-luke-valg"><span class="tekst">Nivå:</span>
         <button class="ot-k${L.niva === 'hjelp' ? ' paa' : ''}" data-n="hjelp">Med hjelpeord</button><button class="ot-k${L.niva === 'uten' ? ' paa' : ''}" data-n="uten">Uten hjelpeord</button>
-        <span class="tekst">Lengde:</span>
-        <button class="ot-k${L.lengde === 'en' ? ' paa' : ''}" data-l="en">Én setning</button><button class="ot-k${L.lengde === 'tekst' ? ' paa' : ''}" data-l="tekst">Kort tekst</button></div>`;
+        ${L.niva === 'uten' ? `<span class="tekst">Lengde:</span>
+        <button class="ot-k${L.lengde === 'en' ? ' paa' : ''}" data-l="en">Én setning</button><button class="ot-k${L.lengde === 'tekst' ? ' paa' : ''}" data-l="tekst">Kort tekst</button>` : ''}</div>`;
     const koble = () => {
       flate.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { L.niva = b.dataset.n; lagre(); settInn(o); });
       flate.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { L.lengde = b.dataset.l; lagre(); settInn(o); });
     };
     if (kand.length < 2) { flate.innerHTML = valgHtml + '<p class="ot-tom">Det finnes for få setninger å øve på her. Velg hele kapitlet.</p>'; koble(); return; }
-    const per = L.lengde === 'tekst' ? 3 : 1, runder = [];
+    const per = lengdeVisning() === 'tekst' ? 3 : 1, runder = [];
     for (let i = 0; i + per <= kand.length && runder.length < (per === 3 ? 3 : 8); i += per) runder.push(kand.slice(i, i + per));
     if (!runder.length) runder.push(kand);
     let r = 0, riktigeTot = 0, mulige = 0;
