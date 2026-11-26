@@ -451,7 +451,7 @@
   // Eleven setter inn ordene som mangler i én setning eller en kort tekst. Nivå 1: ordbank (trykk på ordet).
   // Nivå 2: eleven skriver ordene selv. Setningene er de samme som i «Fyll inn».
   function settInn(o) {
-    const L = lager.luke = Object.assign({ niva: 'hjelp', lengde: 'en' }, lager.luke || {});
+    const L = lager.luke = Object.assign({ niva: 'hjelp', lengde: 'tekst' }, lager.luke || {});
     const norm = t => String(t).toLowerCase().replace(/[^a-zæøåé0-9]/g, '');
     const avstand = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j;
       for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
@@ -480,7 +480,7 @@
       let bank = [];
       if (L.niva === 'hjelp') {
         const dkene = new Set(rund.map(y => y.x.dk)), brukt = new Set(svar.map(norm));
-        const ekstra = stokk(ALLE.filter(z => !dkene.has(z.dk))).map(z => kjerne(z.o).toLowerCase()).filter(w => /^[a-zæøåé-]+$/.test(w) && !brukt.has(norm(w))).slice(0, 1);
+        const ekstra = stokk(ALLE.filter(z => !dkene.has(z.dk))).map(z => kjerne(z.o).toLowerCase()).filter(w => /^[a-zæøåé-]+$/.test(w) && !brukt.has(norm(w))).slice(0, n === 1 ? 3 : 2);
         bank = stokk([...svar, ...ekstra]);
       }
       const fylt = new Array(n).fill(null); let aktiv = 0, sjekket = false;
