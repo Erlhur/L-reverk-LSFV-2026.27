@@ -451,15 +451,15 @@
   // Eleven setter inn ordene som mangler i én setning eller en kort tekst. Nivå 1: ordbank (trykk på ordet).
   // Nivå 2: eleven skriver ordene selv. Setningene er de samme som i «Fyll inn».
   function settInn(o) {
-    const L = lager.luke = Object.assign({ niva: 'hjelp', lengde: 'tekst' }, lager.luke || {});
+    const L = lager.luke = Object.assign({ lengde: 'tekst' }, lager.luke || {}); L.niva = 'uten';   // 11.12.2026: eleven skriver alltid selv (flervalg ligger i «Fyll inn»)
     const lengdeVisning = () => L.niva === 'uten' ? L.lengde : 'tekst';   // med hjelpeord er det alltid kort tekst: ett hull med få ord å velge mellom blir for lett
     const norm = t => String(t).toLowerCase().replace(/[^a-zæøåé0-9]/g, '');
     const avstand = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; } for (let j = 1; j <= b.length; j++) d[0][j] = j;
       for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
       return d[a.length][b.length]; };
     const kand = stokk(o).map(x => ({ x, h: finnIStting(x) })).filter(y => y.h);
-    const valgHtml = `<div class="ot-luke-valg"><span class="tekst">Nivå:</span>
-        <button class="ot-k${L.niva === 'hjelp' ? ' paa' : ''}" data-n="hjelp">Med hjelpeord</button><button class="ot-k${L.niva === 'uten' ? ' paa' : ''}" data-n="uten">Uten hjelpeord</button>
+    const valgHtml = `<div class="ot-luke-valg">
+        
         ${L.niva === 'uten' ? `<span class="tekst">Lengde:</span>
         <button class="ot-k${L.lengde === 'en' ? ' paa' : ''}" data-l="en">Én setning</button><button class="ot-k${L.lengde === 'tekst' ? ' paa' : ''}" data-l="tekst">Kort tekst</button>` : ''}</div>`;
     const koble = () => {

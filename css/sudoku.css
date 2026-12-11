@@ -1,0 +1,19 @@
+/* Sudoku (11.12.2026) */
+.su-niva { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; margin: 1rem 0; }
+.su-niva button { text-align: left; font: inherit; border: 2px solid #d6d9de; background: #fff; border-radius: 12px; padding: .6rem .8rem; cursor: pointer; min-height: 48px; }
+.su-niva button b { display: block; font-size: 1.05rem; } .su-niva button span { color: #5a6272; font-size: .88rem; }
+.su-niva button.paa { border-color: var(--kap, #b04a2f); background: #fbf1ee; }
+.su-info { display: flex; justify-content: space-between; align-items: center; margin: .4rem 0; font-size: 1.05rem; min-height: 1.6em; }
+.su-mld { font-weight: 700; }
+.su-brett { display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 30rem); aspect-ratio: 1; border: 3px solid #1f2937; background: #fff; }
+.su-c { font: inherit; font-weight: 700; font-size: clamp(1.1rem, 4.5vw, 1.8rem); border: 1px solid #c4c9d2; background: #fff; color: #1d4e89; cursor: pointer; padding: 0; min-width: 0; }
+.su-c.gitt { background: #eef0f4; color: #111827; cursor: default; }
+.su-c.hoyre { border-right: 3px solid #1f2937; } .su-c.nederst { border-bottom: 3px solid #1f2937; }
+.su-c.lik { background: #fff3c4; } .su-c.valgt { background: #cfe3ff; outline: 3px solid #1d4e89; outline-offset: -3px; }
+.su-c.feil { color: #b91c1c; background: #fde2e2; }
+.su-tall { display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0; }
+.su-tall button { min-width: 52px; min-height: 52px; font: inherit; font-weight: 800; font-size: 1.3rem; border: 2px solid #d6d9de; background: #fff; border-radius: 10px; cursor: pointer; }
+.su-tall button:active { background: #cfe3ff; }
+.su-knapper { display: flex; flex-wrap: wrap; gap: .5rem; }
+.su-knapper button { min-height: 48px; font: inherit; border: 2px solid #d6d9de; background: #fff; border-radius: 10px; padding: 0 1rem; cursor: pointer; }
+.su-vent { padding: 2rem 0; color: #5a6272; }
